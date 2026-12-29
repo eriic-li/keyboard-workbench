@@ -6,6 +6,10 @@ A keyboard you can break and fix in the browser. Press a key and follow it from 
 
 ## Try it
 
+**[Open it in your browser](https://eriic-li.github.io/keyboard-workbench/)**. It works best on a computer.
+
+Or run your own copy:
+
 ```bash
 git clone https://github.com/eriic-li/keyboard-workbench.git
 open keyboard-workbench/index.html
