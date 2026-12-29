@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyboard Workbench</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="beginner">
+<header>
+  <h1>Keyboard Workbench</h1>
+  <label>Board <select id="board"></select></label>
+  <label class="adv">Wiring <select id="wiring"></select></label>
+  <label id="challengeLabel">Broken boards <select id="challenge"></select></label>
+  <label class="adv">Speed <select id="speed"><option value="1">Real time</option><option value="0.1">1/10</option><option value="0.01">1/100</option><option value="0.001">1/1000</option></select></label>
+  <span class="grow"></span>
+  <button id="showExport" class="adv">Export</button>
+  <button id="showNotes">What's simplified</button>
+  <div class="seg" id="mode" role="group" aria-label="Mode"><button data-mode="beginner">Beginner</button><button data-mode="enthusiast">Enthusiast</button></div>
+</header>
+
+<nav id="chain" aria-label="Signal path">
+  <button data-panel="scope" class="c1"><b>Switch</b><span id="s1"></span></button>
+  <button data-panel="scope" class="c2"><b>Matrix</b><span id="s2"></span></button>
+  <button data-panel="scope" class="c3"><b>Debounce</b><span id="s3"></span></button>
+  <button data-panel="code" class="c0"><b>Firmware</b><span id="s4"></span></button>
+  <button data-panel="usb" class="c4"><b>USB</b><span id="s5"></span></button>
+  <output id="typed" aria-label="Typed text"></output>
+</nav>
+
+<section id="challengeBar" hidden>
+  <strong id="cName"></strong><span id="cStory"></span><span id="cHint"></span><span class="grow"></span>
+  <button id="cHintBtn">Hint</button><button id="cCheck" class="go">Check my fix</button><button id="cQuit">Leave</button>
+</section>
+
+<main>
+  <section id="hardware" class="panel">
+    <div class="bar"><h2>Schematic</h2><span id="pins" class="adv dim"></span><span class="grow"></span>
+      <button id="big" class="adv" aria-pressed="false">Full size</button>
+      <button id="strobe" class="adv" aria-pressed="false">Pause scan view</button>
+      <button id="heal" hidden>Repair everything</button></div>
+    <div id="schematic"></div>
+    <div id="readout" class="mono"></div>
+    <div class="bar" id="keybar"><h2>Keys</h2><button id="latch" aria-pressed="false">Keep keys down</button><button id="letgo" hidden>Let go</button><span class="grow"></span><span id="layer" class="dim"></span></div>
+    <div id="caps"></div>
+  </section>
+
+  <section id="scope" class="panel">
+    <div class="bar"><h2>Scope</h2><span id="probe" class="dim"></span><span class="grow"></span>
+      <label class="adv">Show <select id="trig"><option value="press">last press</option><option value="release">last release</option><option value="roll">live</option></select></label>
+      <label class="adv">Width <select id="win"><option value="10">10 ms</option><option value="25" selected>25 ms</option><option value="100">100 ms</option><option value="500">500 ms</option></select></label>
+      <label class="adv"><input type="checkbox" id="compare"> Compare types</label></div>
+    <canvas id="wave" role="img" aria-label="Signal traces for the last key"></canvas>
+    <div class="bar wrap">
+      <label>Switch <select id="wear"></select></label>
+      <label>Debounce <select id="dtype"></select></label>
+      <label><input type="range" id="dms" min="0" max="25"><output id="dmsOut"></output></label>
+    </div>
+    <div id="metrics" class="mono"></div>
+  </section>
+
+  <section id="code" class="panel">
+    <div class="bar"><h2>Firmware</h2><div id="files" class="tabs" role="tablist"></div><span class="grow"></span><button id="resetFile">Reset file</button></div>
+    <div id="editor"><pre id="gutter" aria-hidden="true"></pre><div id="pane"><pre id="paint" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Code"></textarea></div></div>
+    <div id="status" role="status"></div>
+    <details class="adv"><summary>What C works here</summary><p>Works: whole numbers up to 32 bits with a 16-bit <code>int</code>, arrays, structs, enums, typedef, pointers to arrays and structs, functions, static variables, all the loops, switch, <code>#define</code> and <code>#if</code>, the DDR, PORT and PIN registers for ports B to F, and the QMK calls for layers, keys, timers and tap dance.</p><p>Doesn't: floats, 64-bit numbers, function pointers, unions, goto, recursion past 64 calls, other registers, other QMK features.</p></details>
+  </section>
+
+  <section id="usb" class="panel">
+    <div class="bar wrap"><h2>USB report</h2>
+      <div class="seg" id="kro" role="group" aria-label="Report type"><button data-v="6">6KRO</button><button data-v="n">NKRO</button></div>
+      <div class="seg adv" id="over" role="group" aria-label="Seventh key"><button data-v="spec">7th key: 0x01</button><button data-v="qmk">QMK: drop it</button></div>
+      <div class="seg adv" id="poll" role="group" aria-label="Polling rate"><button data-v="8">125 Hz</button><button data-v="1">1000 Hz</button><button data-v="hs">8000 Hz</button></div></div>
+    <div id="usbNote" class="dim"></div>
+    <div id="bytes" class="mono"></div>
+    <div id="human"></div>
+    <ol id="log" class="mono" aria-label="Event log"></ol>
+  </section>
+</main>
+
+<div id="pop" hidden role="dialog"></div>
+<div id="guide" hidden><span id="gText"></span><button id="gNext">Next</button><button id="gSkip" aria-label="Skip the tour">Skip</button></div>
+
+<dialog id="exportBox"><div class="bar"><h2>Export</h2><div id="xFiles" class="tabs"></div><span class="grow"></span><button id="xCopy">Copy</button><button id="xSave">Download</button><button data-close>Close</button></div><p id="xNote" class="dim"></p><pre id="xText" class="mono"></pre></dialog>
+<dialog id="notesBox"><div class="bar"><h2>What's simplified</h2><span class="grow"></span><button data-close>Close</button></div><div id="notes"></div></dialog>
+
+<script src="js/keycodes.js"></script><script src="js/boards.js"></script><script src="js/circuit.js"></script><script src="js/bounce.js"></script>
+<script src="js/debounce.js"></script><script src="js/cc.js"></script><script src="js/qmk.js"></script><script src="js/project.js"></script>
+<script src="js/sim.js"></script><script src="js/challenges.js"></script><script src="js/exports.js"></script>
+<script src="js/ui-schematic.js"></script><script src="js/ui-scope.js"></script><script src="js/ui-editor.js"></script><script src="js/ui-guide.js"></script><script src="js/app.js"></script>
+</body>
+</html>
